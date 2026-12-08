@@ -56,7 +56,7 @@ function answersByColumn(file) {
   for (const raw of readFileSync(file, 'utf8').split('\n')) {
     const left = raw.slice(0, 11);
     if (!left.trim()) continue;
-    const both = left.match(/^\s*([A-DＡ-Ｄ])\s+(\d{1,2})\.\s*$/);
+    const both = raw.slice(0, 20).match(/^\s*([A-DＡ-Ｄ])\s+(\d{1,2})\.(?:\s|$)/);   // 版面左右偏移:題號可能落在第 11 字之後,後面也可能已是題幹
     const num = left.match(/^\s{0,8}(\d{1,2})\.\s*$/);
     const ans = left.match(/^\s*([A-DＡ-Ｄ])\s*$/);
     if (both) toks.push({ k: 'A', v: half(both[1]) }, { k: 'N', v: +both[2] });
@@ -98,7 +98,7 @@ function answersByBbox(file) {
 
 const byCol = answersByColumn(join(tmp, 'layout.txt'));
 const byBox = answersByBbox(join(tmp, 'bbox.xml'));
-const mismatch = [...byCol.keys()].filter((k) => byCol.get(k) !== byBox.get(k));
+const mismatch = [...new Set([...byCol.keys(), ...byBox.keys()])].filter((k) => byCol.get(k) !== byBox.get(k));
 if (mismatch.length) {
   console.error(`✗ 兩支解析器對答案不一致 ${mismatch.length} 題:` +
     mismatch.map((k) => `${k}(欄式${byCol.get(k)}/座標${byBox.get(k)})`).join(' '));
@@ -118,11 +118,12 @@ const clean = (s) => parens(stripFooter(s.replace(/\n/g, ''))).replace(/[；;]\s
 const lines = readFileSync(join(tmp, 'flow.txt'), 'utf8').split('\n').map((l) => l.trim());
 const marks = [];
 let want = 1;
-lines.forEach((l, i) => { const m = l.match(/^(\d{1,2})\.$/); if (m && +m[1] === want) { marks.push({ n: want, i }); want++; } });
+// 題號有時跟題幹抽在同一行(「13. 某金融…」),rest 是同行剩下的題幹
+lines.forEach((l, i) => { const m = l.match(/^(\d{1,2})\.(?:\s+(.*))?$/); if (m && +m[1] === want) { marks.push({ n: want, i, rest: m[2] || '' }); want++; } });
 
 const out = [], problems = [];
 marks.forEach((mk, k) => {
-  const body = lines.slice(mk.i + 1, k + 1 < marks.length ? marks[k + 1].i : lines.length)
+  const body = [mk.rest, ...lines.slice(mk.i + 1, k + 1 < marks.length ? marks[k + 1].i : lines.length)]
     .filter((l) => l && !JUNK.some((re) => re.test(l)));
   const txt = body.join('\n');
   const idx = ['(A)', '(B)', '(C)', '(D)'].map((t) => txt.indexOf(t));
@@ -149,6 +150,9 @@ marks.forEach((mk, k) => {
   if (ls[0] !== byCol.get(mk.n) && ls[0] !== byCol.get(mk.n + 1)) { problems.push(`第 ${mk.n} 題孤立字母 ${ls[0]} 對不上本題或下一題的答案 — 答案可能錯位`); }
   else stray++;
 });
+
+// 題號斷掉時後面整串會被併進最後一題而不報錯,題數要跟答案欄對得上
+if (marks.length !== byBox.size) problems.push(`切出 ${marks.length} 題,答案欄有 ${byBox.size} 題`);
 
 rmSync(tmp, { recursive: true, force: true });
 if (problems.length) { console.error('✗ ' + problems.join('\n✗ ')); process.exit(1); }
