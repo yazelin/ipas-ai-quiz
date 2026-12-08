@@ -18648,7 +18648,7 @@
       "subject": "科目2：大數據處理分析與應用",
       "chapter": "統計與機率基礎",
       "topic": "多重比較校正",
-      "question": "某訂閱制服務的行銷團隊比較付費引導流程的轉換率（每組 5,000 人），程式碼與部分執行結果如下圖。團隊後續將實驗擴充為三組(Control、Treatment_A、Treatment_B)，並撰寫下列程式碼進行兩兩比較。團隊希望將「三次比較中至少有一次誤判為顯著」的機率控制在 5%以內：第一個 print 的執行結果如下圖。請問程式碼中 ______ 處填入下列何者，最能正確達成團隊的目標？",
+      "question": "某訂閱制服務的行銷團隊比較付費引導流程的轉換率（每組 5,000 人），程式碼與部分執行結果如下圖。團隊後續將實驗擴充為三組(Control、Treatment_A、Treatment_B)，並撰寫下圖程式碼進行兩兩比較。團隊希望將「三次比較中至少有一次誤判為顯著」的機率控制在 5%以內：第一個 print 的執行結果如下圖。請問程式碼中 ______ 處填入下列何者，最能正確達成團隊的目標？",
       "options": [
         "multipletests(p_values, alpha=0.05, method='fdr_bh')[0]",
         "multipletests(p_values, alpha=0.05/3, method='bonferroni')[0]",
@@ -19509,7 +19509,7 @@
       "subject": "科目3：機器學習技術與應用",
       "chapter": "深度學習與模型工作流",
       "topic": "梯度累積實作",
-      "question": "以 PyTorch 微調 BERT 類模型時，受限於 GPU VRAM，每次只能送入 16 筆資料，因此採用梯度累積：每處理 4 個批次執行一次參數更新，以模擬 batch size = 64 的訓練。已知訓練資料筆數為 64 的整數倍、每個批次皆為 16 筆、criterion 使用 reduction=「mean」、模型不含 BatchNorm，且不考慮 Dropout 的隨機性與浮點數誤差。目標是讓每一次執行 optimizer.step() 時，參數的.grad 在數學上等於「單次送入 64筆資料並計算平均損失」所得到的梯度。下列哪一段程式能達成此目標？（四個選項的程式碼見下圖）",
+      "question": "以 PyTorch 微調 BERT 類模型時，受限於 GPU VRAM，每次只能送入 16 筆資料，因此採用梯度累積：每處理 4 個批次執行一次參數更新，以模擬 batch size = 64 的訓練。已知訓練資料筆數為 64 的整數倍、每個批次皆為 16 筆、criterion 使用 reduction='mean'、模型不含 BatchNorm，且不考慮 Dropout 的隨機性與浮點數誤差。目標是讓每一次執行 optimizer.step() 時，參數的.grad 在數學上等於「單次送入 64筆資料並計算平均損失」所得到的梯度。下列哪一段程式能達成此目標？（四個選項的程式碼見下圖）",
       "options": [
         "下圖程式碼 (A)",
         "下圖程式碼 (B)",
@@ -19527,7 +19527,7 @@
       "subject": "科目3：機器學習技術與應用",
       "chapter": "深度學習與模型工作流",
       "topic": "排程器總步數",
-      "question": "以 PyTorch 微調 BERT 類模型時，受限於 GPU VRAM，每次只能送入 16 筆資料，因此採用梯度累積：每處理 4 個批次執行一次參數更新，以模擬 batch size = 64 的訓練。已知訓練資料筆數為 64 的整數倍、每個批次皆為 16 筆、criterion 使用 reduction=「mean」、模型不含 BatchNorm，且不考慮 Dropout 的隨機性與浮點數誤差。訓練共進行 num_epochs 個 epoch，並使用線性 warmup 的學習率排程器。程式中每次呼叫 optimizer.step()後，都會緊接著呼叫一次 scheduler.step()：為使學習率在訓練結束時恰好線性衰減至 0，空格處應填入下列何者？",
+      "question": "以 PyTorch 微調 BERT 類模型時，受限於 GPU VRAM，每次只能送入 16 筆資料，因此採用梯度累積：每處理 4 個批次執行一次參數更新，以模擬 batch size = 64 的訓練。已知訓練資料筆數為 64 的整數倍、每個批次皆為 16 筆、criterion 使用 reduction='mean'、模型不含 BatchNorm，且不考慮 Dropout 的隨機性與浮點數誤差。訓練共進行 num_epochs 個 epoch，並使用線性 warmup 的學習率排程器。程式中每次呼叫 optimizer.step()後，都會緊接著呼叫一次 scheduler.step()：為使學習率在訓練結束時恰好線性衰減至 0，空格處應填入下列何者？",
       "options": [
         "len(train_loader) * num_epochs",
         "len(train_loader) // 4 * num_epochs",
