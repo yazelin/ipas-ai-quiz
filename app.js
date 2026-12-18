@@ -1,6 +1,9 @@
 import { nextBox, isMastered, scoreExam, progressStats, wrongQuestionIds, toMarkdown, reviewPriority, guessLevel, nextExam, latestExam, shouldShowPostExamThanks, awaitingResults, MASTER_BOX } from './core.js';
 // 考後感謝卡的開關。預設關著;文案作者看過才打開。網址加 ?thanks=preview 可以強制預覽。
 const POST_EXAM_THANKS_ENABLED = true;
+// 考前衝刺包「準備中」入口的開關。預設關著;亞澤點頭才改成 true。網址加 ?sprint=preview 可以強制預覽。
+// 入口只量人數、不收款、不收信箱:按下去只顯示「準備中」並指向 LINE 社群當通知管道。
+const SPRINT_ENTRY_ENABLED = false;
 
 const STORE_KEY = 'ipas_quiz_progress';
 // 部署 Cloudflare Worker 後填入，例如 'https://ipas-quiz-sync.你的帳號.workers.dev'。留空=只用本機。
@@ -14,6 +17,20 @@ const countThanks = (what) => {
     navigator.sendBeacon(`https://k-rider-api.yazelinj303.workers.dev/hit?s=ipas-ai-quiz-thanks-${what}`);
   } catch (e) { /* 計數失敗不影響頁面 */ }
 };
+// 衝刺包入口計數:站名 ipas-ai-quiz-sprint-seen / -click。規則同 countThanks:只在正式站記、失敗不影響頁面。
+const countSprint = (what) => {
+  try {
+    if (location.hostname !== 'yazelin.github.io' || !navigator.sendBeacon) return;
+    navigator.sendBeacon(`https://k-rider-api.yazelinj303.workers.dev/hit?s=ipas-ai-quiz-sprint-${what}`);
+  } catch (e) { /* 計數失敗不影響頁面 */ }
+};
+const sprintEntryVisible = () => SPRINT_ENTRY_ENABLED || new URLSearchParams(location.search).get('sprint') === 'preview';
+const sprintEntryCard = () => `<section id="sprint-entry" class="card sprint-card" aria-labelledby="sprint-title">
+    <h2 id="sprint-title">考前衝刺包（準備中）</h2>
+    <p>針對你還沒掌握的範圍整理弱點題組，每題附完整詳解。還在準備，想知道什麼時候好，按下面的按鈕。</p>
+    <div class="sprint-actions"><button class="primary" id="sprint-go" type="button">我想要</button></div>
+    <p id="sprint-after" class="muted" hidden>收到了，謝謝。目前還沒開賣，也不會收款；好了會公告在 <a href="https://line.me/ti/g2/xshYqZH3DLsqO8XNipmG3abL_KM6DORU7da5Lw?utm_source=invitation&amp;utm_medium=link_copy&amp;utm_campaign=ipas-sprint" target="_blank" rel="noopener noreferrer">LINE 社群</a>。</p>
+  </section>`;
 const $ = (sel) => document.querySelector(sel);
 const view = $('#view');
 
@@ -402,7 +419,8 @@ function home() {
     </section>` : '';
   const thanksState = postExamThanksState();
   const thanksCard = thanksState ? postExamThanksCard(thanksState) : '';
-  view.innerHTML = `${thanksCard}${dailyStrip}${challengeCard}${conceptCard}
+  const sprintCard = sprintEntryVisible() ? sprintEntryCard() : '';
+  view.innerHTML = `${thanksCard}${sprintCard}${dailyStrip}${challengeCard}${conceptCard}
     <section class="card">
       <h2>練習模式</h2>
       <p class="muted">即時看答案與解析。勾選要練的範圍，預設全選。</p>
@@ -445,6 +463,15 @@ function home() {
         localStorage.setItem(thanksState.dismissKey, '1');
         card.remove();
       });
+    });
+  }
+  if (sprintCard) {
+    const seenKey = 'ipas_sprint_seen';
+    if (!sessionStorage.getItem(seenKey)) { sessionStorage.setItem(seenKey, '1'); countSprint('seen'); }
+    $('#sprint-go').addEventListener('click', () => {
+      if (!localStorage.getItem('ipas_sprint_clicked')) { localStorage.setItem('ipas_sprint_clicked', '1'); countSprint('click'); }
+      $('#sprint-after').hidden = false;
+      $('#sprint-go').disabled = true;
     });
   }
   const selectedKeys = () => new Set([...view.querySelectorAll('.rng:checked')].map((c) => c.value));
